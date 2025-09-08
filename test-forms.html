@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NSUT Email Backend - Test Forms</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2d3748;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border: 2px solid #e2e8f0;
+        }
+
+        .form-card h3 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #4a5568;
+            font-weight: 600;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        button {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .form-status {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 14px;
+            display: none;
+            border-left: 4px solid;
+        }
+
+        .form-status.success {
+            background: rgba(34, 197, 94, 0.15);
+            border-color: #22c55e;
+            color: #059669;
+        }
+
+        .form-status.error {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: #ef4444;
+            color: #dc2626;
+        }
+
+        .form-status.loading {
+            background: rgba(59, 130, 246, 0.15);
+            border-color: #3b82f6;
+            color: #2563eb;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .server-status {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        .status-online { background: #22c55e; }
+        .status-offline { background: #ef4444; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 NSUT Email Backend Test Forms</h1>
+        
+        <div class="server-status" id="serverStatus">
+            <span class="status-indicator status-offline" id="statusIndicator"></span>
+            <span id="statusText">Checking server status...</span>
+        </div>
+
+        <div class="form-grid">
+            <!-- Contact Form -->
+            <div class="form-card">
+                <h3>📧 Contact Form</h3>
+                <form id="contactForm">
+                    <input type="hidden" name="form_type" value="contact">
+                    <div class="form-status" id="contactStatus"></div>
+                    
+                    <div class="form-group">
+                        <label for="contact-name">Name</label>
+                        <input type="text" id="contact-name" name="name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="contact-email">Email</label>
+                        <input type="email" id="contact-email" name="email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="contact-subject">Subject</label>
+                        <input type="text" id="contact-subject" name="subject" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="contact-message">Message</label>
+                        <textarea id="contact-message" name="message" required></textarea>
+                    </div>
+                    
+                    <button type="submit">
+                        <span>Send Message</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Feedback Form -->
+            <div class="form-card">
+                <h3>💬 Feedback Form</h3>
+                <form id="feedbackForm">
+                    <input type="hidden" name="form_type" value="feedback">
+                    <div class="form-status" id="feedbackStatus"></div>
+                    
+                    <div class="form-group">
+                        <label for="feedback-name">Name</label>
+                        <input type="text" id="feedback-name" name="name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="feedback-email">Email</label>
+                        <input type="email" id="feedback-email" name="email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="feedback-message">Feedback</label>
+                        <textarea id="feedback-message" name="feedback" required></textarea>
+                    </div>
+                    
+                    <button type="submit">
+                        <span>Submit Feedback</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Newsletter Form -->
+            <div class="form-card">
+                <h3>📮 Newsletter Subscription</h3>
+                <form id="newsletterForm">
+                    <input type="hidden" name="form_type" value="newsletter">
+                    <div class="form-status" id="newsletterStatus"></div>
+                    
+                    <div class="form-group">
+                        <label for="newsletter-email">Email</label>
+                        <input type="email" id="newsletter-email" name="email" required>
+                    </div>
+                    
+                    <button type="submit">
+                        <span>Subscribe</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Bug Report Form -->
+            <div class="form-card">
+                <h3>🐛 Bug Report</h3>
+                <form id="bugForm">
+                    <input type="hidden" name="form_type" value="bug">
+                    <div class="form-status" id="bugStatus"></div>
+                    
+                    <div class="form-group">
+                        <label for="bug-name">Name</label>
+                        <input type="text" id="bug-name" name="name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="bug-email">Email</label>
+                        <input type="email" id="bug-email" name="email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="bug-message">Bug Description</label>
+                        <textarea id="bug-message" name="message" required></textarea>
+                    </div>
+                    
+                    <button type="submit">
+                        <span>Report Bug</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3001';
+
+        // Check server status
+        async function checkServerStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                if (response.ok) {
+                    document.getElementById('statusIndicator').className = 'status-indicator status-online';
+                    document.getElementById('statusText').textContent = 'Email backend server is online';
+                } else {
+                    throw new Error('Server not responding');
+                }
+            } catch (error) {
+                document.getElementById('statusIndicator').className = 'status-indicator status-offline';
+                document.getElementById('statusText').textContent = 'Email backend server is offline - Please start the server';
+            }
+        }
+
+        // Universal form handler
+        async function handleFormSubmit(event) {
+            event.preventDefault();
+            
+            const form = event.target;
+            const formData = new FormData(form);
+            const formType = formData.get('form_type');
+            
+            const statusElement = document.getElementById(`${formType}Status`);
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const submitText = submitBtn.querySelector('span');
+
+            // Prepare data
+            const data = {
+                form_type: formType,
+                name: formData.get('name') || '',
+                email: formData.get('email') || '',
+                message: formData.get('message') || '',
+                feedback: formData.get('feedback') || '',
+                subject: formData.get('subject') || ''
+            };
+
+            try {
+                // Show loading state
+                showStatus(statusElement, 'loading', 'Sending your message...');
+                setButtonLoading(submitBtn, submitText, true);
+
+                // Send to backend
+                const response = await fetch(`${API_BASE}/send`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.success) {
+                    showStatus(statusElement, 'success', 
+                        `✅ ${getSuccessMessage(formType)}`);
+                    form.reset();
+                    
+                    setTimeout(() => {
+                        hideStatus(statusElement);
+                    }, 5000);
+                    
+                } else {
+                    throw new Error(result.error || 'Failed to send message');
+                }
+
+            } catch (error) {
+                console.error('Form submission error:', error);
+                
+                if (error.name === 'TypeError' && error.message.includes('fetch')) {
+                    showStatus(statusElement, 'error', 
+                        '❌ Connection failed. Please ensure the email backend server is running on localhost:3001');
+                } else {
+                    showStatus(statusElement, 'error', 
+                        `❌ Failed to send message: ${error.message}`);
+                }
+            } finally {
+                setButtonLoading(submitBtn, submitText, false);
+            }
+        }
+
+        function showStatus(element, type, message) {
+            element.className = `form-status ${type}`;
+            element.innerHTML = message;
+            element.style.display = 'block';
+            element.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function hideStatus(element) {
+            element.style.display = 'none';
+        }
+
+        function setButtonLoading(btn, textElement, isLoading) {
+            if (isLoading) {
+                btn.disabled = true;
+                textElement.innerHTML = '<span class="spinner"></span>Sending...';
+            } else {
+                btn.disabled = false;
+                textElement.textContent = getButtonText(btn.closest('form').querySelector('[name="form_type"]').value);
+            }
+        }
+
+        function getSuccessMessage(formType) {
+            switch (formType) {
+                case 'contact':
+                    return 'Thank you for contacting us! We\'ll get back to you within 24 hours.';
+                case 'feedback':
+                    return 'Your feedback has been received! We appreciate your input.';
+                case 'newsletter':
+                    return 'Successfully subscribed! You\'ll receive updates about NSUT Campus Genie.';
+                case 'bug':
+                    return 'Bug report submitted! Our team will investigate this issue.';
+                default:
+                    return 'Your message has been sent successfully!';
+            }
+        }
+
+        function getButtonText(formType) {
+            switch (formType) {
+                case 'contact':
+                    return 'Send Message';
+                case 'feedback':
+                    return 'Submit Feedback';
+                case 'newsletter':
+                    return 'Subscribe';
+                case 'bug':
+                    return 'Report Bug';
+                default:
+                    return 'Submit';
+            }
+        }
+
+        // Bind all forms
+        document.addEventListener('DOMContentLoaded', () => {
+            checkServerStatus();
+            
+            document.getElementById('contactForm').addEventListener('submit', handleFormSubmit);
+            document.getElementById('feedbackForm').addEventListener('submit', handleFormSubmit);
+            document.getElementById('newsletterForm').addEventListener('submit', handleFormSubmit);
+            document.getElementById('bugForm').addEventListener('submit', handleFormSubmit);
+        });
+    </script>
+</body>
+</html>

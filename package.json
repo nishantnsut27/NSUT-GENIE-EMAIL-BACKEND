@@ -1,0 +1,31 @@
+{
+  "name": "nsut-email-backend",
+  "version": "1.0.0",
+  "description": "Email backend for NSUT Campus Genie forms",
+  "main": "server.js",
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "echo \"No tests specified\" && exit 0"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "nodemailer": "^6.9.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "body-parser": "^1.20.2",
+    "helmet": "^7.1.0",
+    "express-rate-limit": "^7.1.5"
+  },
+  "keywords": ["email", "forms", "nodejs", "express", "nodemailer", "nsut", "campus-genie"],
+  "author": "NSUT Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/nsut-genie-email-backend"
+  }
+}
